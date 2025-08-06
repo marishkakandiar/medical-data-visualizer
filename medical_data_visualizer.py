@@ -3,58 +3,58 @@ import seaborn as sns
 import matplotlib.pyplot as plt
 import numpy as np
 
-# 1
-df = None
+# 1️⃣ Import the data
+df = pd.read_csv('medical_examination.csv')
 
-# 2
-df['overweight'] = None
+# 2️⃣ Add overweight column
+bmi = df['weight'] / ((df['height'] / 100) ** 2)
+df['overweight'] = (bmi > 25).astype(int)
 
-# 3
+# 3️⃣ Normalize cholesterol and glucose
+df['cholesterol'] = (df['cholesterol'] > 1).astype(int)
+df['gluc'] = (df['gluc'] > 1).astype(int)
 
-
-# 4
+# 4️⃣ Draw categorical plot function
 def draw_cat_plot():
-    # 5
-    df_cat = None
+    # 5️⃣ Melt df to long format for categorical plot
+    df_cat = pd.melt(df,
+                     id_vars=['cardio'],
+                     value_vars=['cholesterol', 'gluc', 'smoke', 'alco', 'active', 'overweight'])
 
+    # 6️⃣ Group and count by cardio, variable, value
+    df_cat = df_cat.groupby(['cardio', 'variable', 'value']).size().reset_index(name='total')
 
-    # 6
-    df_cat = None
-    
+    # 7️⃣ Draw categorical plot with seaborn
+    fig = sns.catplot(data=df_cat, x='variable', y='total', hue='value', col='cardio',
+                      kind='bar').fig
 
-    # 7
-
-
-
-    # 8
-    fig = None
-
-
-    # 9
+    # 8️⃣ Return the figure
     fig.savefig('catplot.png')
     return fig
 
-
-# 10
+# 10️⃣ Draw heat map function
 def draw_heat_map():
-    # 11
-    df_heat = None
+    # 11️⃣ Clean data per instructions
+    df_heat = df[
+        (df['ap_lo'] <= df['ap_hi']) &
+        (df['height'] >= df['height'].quantile(0.025)) &
+        (df['height'] <= df['height'].quantile(0.975)) &
+        (df['weight'] >= df['weight'].quantile(0.025)) &
+        (df['weight'] <= df['weight'].quantile(0.975))
+    ]
 
-    # 12
-    corr = None
+    # 12️⃣ Calculate correlation matrix
+    corr = df_heat.corr()
 
-    # 13
-    mask = None
+    # 13️⃣ Generate mask for upper triangle
+    mask = np.triu(np.ones_like(corr, dtype=bool))
 
+    # 14️⃣ Set up matplotlib figure
+    fig, ax = plt.subplots(figsize=(12, 10))
 
+    # 15️⃣ Draw heatmap
+    sns.heatmap(corr, annot=True, fmt=".1f", mask=mask, square=True, linewidths=.5, ax=ax,
+                cbar_kws={"shrink": .5})
 
-    # 14
-    fig, ax = None
-
-    # 15
-
-
-
-    # 16
     fig.savefig('heatmap.png')
     return fig
